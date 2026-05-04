@@ -10,6 +10,7 @@ const {
   createArticle,
   updateArticle,
   deleteArticle,
+  toggleArticlePublish,
 } = require('../controllers/blogController');
 
 router.get('/', getArticles);
@@ -36,5 +37,6 @@ router.put(
 );
 
 router.delete('/:id', protect, restrictTo('ADMIN', 'SUPER_ADMIN'), deleteArticle);
+router.patch('/:id/publish', protect, restrictTo('ADMIN', 'SUPER_ADMIN'), toggleArticlePublish);
 
 module.exports = router;

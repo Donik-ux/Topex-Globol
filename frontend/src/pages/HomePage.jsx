@@ -569,7 +569,6 @@ const HomePage = () => {
         </div>
       </section>
 
-c
       {/* ══ 6. NEGA TOPEX ═══════════════════════════════════ */}
       <section className="sec" style={{background:'#E2E6F0'}}>
         <div className="wrap">

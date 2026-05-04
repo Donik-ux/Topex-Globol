@@ -11,7 +11,8 @@ const RegisterPage = lazy(() => import('../pages/RegisterPage'));
 const CoursesPage = lazy(() => import('../pages/CoursesPage'));
 const CourseDetailPage = lazy(() => import('../pages/CourseDetailPage'));
 const GalleryPage = lazy(() => import('../pages/GalleryPage'));
-const ArticleDetailPage = lazy(() => import('../pages/ArticleDetailPage'));
+import BlogPage from '../pages/BlogPage';
+import ArticleDetailPage from '../pages/ArticleDetailPage';
 const ProfilePage = lazy(() => import('../pages/ProfilePage'));
 const AdminDashboard    = lazy(() => import('../pages/admin/AdminDashboard'));
 const AdminUsers        = lazy(() => import('../pages/admin/AdminUsers'));
@@ -40,6 +41,7 @@ const AppRouter = () => (
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:slug" element={<CourseDetailPage />} />
         <Route path="/gallery" element={<GalleryPage />} />
+        <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<ArticleDetailPage />} />
         <Route
           path="/profile"

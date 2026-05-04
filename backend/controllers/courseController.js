@@ -119,4 +119,27 @@ const enrollCourse = async (req, res) => {
   }
 };
 
-module.exports = { getCourses, getCourseBySlug, createCourse, updateCourse, deleteCourse, enrollCourse };
+const toggleCourseStatus = async (req, res) => {
+  try {
+    const course = await Course.findById(req.params.id);
+    if (!course) return sendError(res, 'Kurs topilmadi', 404);
+
+    course.isActive = !course.isActive;
+    await course.save();
+
+    const status = course.isActive ? 'chop etildi' : 'qoralama holatiga o\'tkazildi';
+    return sendSuccess(res, { course }, `Kurs ${status}`);
+  } catch (error) {
+    return sendError(res, error.message, 500);
+  }
+};
+
+module.exports = {
+  getCourses,
+  getCourseBySlug,
+  createCourse,
+  updateCourse,
+  deleteCourse,
+  enrollCourse,
+  toggleCourseStatus,
+};

@@ -11,6 +11,7 @@ const {
   updateCourse,
   deleteCourse,
   enrollCourse,
+  toggleCourseStatus,
 } = require('../controllers/courseController');
 
 router.get('/', getCourses);
@@ -37,6 +38,7 @@ router.put(
 );
 
 router.delete('/:id', protect, restrictTo('ADMIN', 'SUPER_ADMIN'), deleteCourse);
+router.patch('/:id/publish', protect, restrictTo('ADMIN', 'SUPER_ADMIN'), toggleCourseStatus);
 router.post('/:id/enroll', protect, enrollCourse);
 
 module.exports = router;

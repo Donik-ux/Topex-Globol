@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
-import { Plus, Edit, Trash2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, EyeOff, ExternalLink } from 'lucide-react';
 import { fetchArticles, deleteArticle } from '../../features/blog/blogSlice';
 import api from '../../services/api';
 import Badge from '../../components/ui/Badge';
@@ -61,6 +61,15 @@ const AdminBlog = () => {
     dispatch(deleteArticle(id));
   };
 
+  const handlePublish = async (id) => {
+    try {
+      await api.patch(`/blog/${id}/publish`);
+      dispatch(fetchArticles({ limit: 50 }));
+    } catch (err) {
+      toast.error('Failed');
+    }
+  };
+
   return (
     <>
       <Helmet><title>Blog – TOPEX Admin</title></Helmet>
@@ -108,6 +117,28 @@ const AdminBlog = () => {
                     <td className="muted font-mono text-[11px]">{article.viewCount}</td>
                     <td>
                       <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => handlePublish(article._id)}
+                          className="p-1.5 rounded transition-colors"
+                          title={article.isPublished ? 'Yashirish' : 'Chop etish'}
+                          style={{ color: article.isPublished ? '#d29922' : '#3fb950' }}
+                          onMouseEnter={(e) => (e.currentTarget.style.background = article.isPublished ? 'rgba(210,153,34,0.1)' : 'rgba(63,185,80,0.1)')}
+                          onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                        >
+                          {article.isPublished ? <EyeOff size={13} /> : <Eye size={13} />}
+                        </button>
+                        <a
+                          href={`/blog/${article.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-1.5 rounded transition-colors"
+                          style={{ color: '#6e7681' }}
+                          onMouseEnter={(e) => { e.currentTarget.style.color = '#58a6ff'; e.currentTarget.style.background = 'rgba(88,166,255,0.1)'; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.color = '#6e7681'; e.currentTarget.style.background = 'transparent'; }}
+                          title="Saytda ko'rish"
+                        >
+                          <ExternalLink size={13} />
+                        </a>
                         <button
                           onClick={() => openEdit(article)}
                           className="p-1.5 rounded transition-colors"

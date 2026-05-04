@@ -38,6 +38,7 @@ const Navbar = () => {
   const links = [
     { to: '/',        label: t('nav.home') },
     { to: '/courses', label: t('nav.courses') },
+    { to: '/blog',    label: 'Blog' },
     { to: '/gallery', label: "Galereya" },
   ];
 

@@ -86,4 +86,29 @@ const deleteArticle = async (req, res) => {
   }
 };
 
-module.exports = { getArticles, getArticleBySlug, createArticle, updateArticle, deleteArticle };
+const toggleArticlePublish = async (req, res) => {
+  try {
+    const article = await Article.findById(req.params.id);
+    if (!article) return sendError(res, 'Maqola topilmadi', 404);
+
+    article.isPublished = !article.isPublished;
+    if (article.isPublished && !article.publishedAt) {
+      article.publishedAt = new Date();
+    }
+    await article.save();
+
+    const status = article.isPublished ? 'chop etildi' : 'qoralama holatiga o\'tkazildi';
+    return sendSuccess(res, { article }, `Maqola ${status}`);
+  } catch (error) {
+    return sendError(res, error.message, 500);
+  }
+};
+
+module.exports = {
+  getArticles,
+  getArticleBySlug,
+  createArticle,
+  updateArticle,
+  deleteArticle,
+  toggleArticlePublish,
+};
