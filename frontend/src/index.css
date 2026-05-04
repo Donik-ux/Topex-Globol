@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html  { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body  { @apply bg-surface text-navy font-sans m-0; min-height: 100vh; }
+  h1,h2,h3,h4,h5,h6 { @apply font-bold leading-tight text-navy; }
+  img   { display: block; }
+
+  ::-webkit-scrollbar       { width: 5px; }
+  ::-webkit-scrollbar-track  { @apply bg-gray-100; }
+  ::-webkit-scrollbar-thumb  { @apply bg-blue rounded-full; }
+}
+
+@layer components {
+
+  /* ── Layout ── */
+  .wrap  { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+  .sec   { @apply py-16 md:py-24; }
+
+  /* ── Cards ── */
+  .card  {
+    @apply bg-white border border-gray-100 rounded-2xl shadow-card
+           transition-all duration-300;
+  }
+  .card-h {
+    @apply card hover:shadow-lg hover:-translate-y-1.5 cursor-pointer;
+  }
+  /* dark card for stats / navy sections */
+  .card-dark {
+    @apply bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm
+           transition-all duration-300 hover:bg-white/10;
+  }
+
+  /* ── Buttons ── */
+  .btn-blue {
+    @apply inline-flex items-center justify-center gap-2 bg-blue hover:bg-blue-dark
+           text-white font-semibold px-7 py-3.5 rounded-xl shadow-blue
+           hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-coral {
+    @apply inline-flex items-center justify-center gap-2 bg-coral hover:bg-coral-dark
+           text-white font-semibold px-7 py-3.5 rounded-xl shadow-coral
+           hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-blue
+           text-blue hover:bg-blue hover:text-white font-semibold
+           px-7 py-3.5 rounded-xl transition-all duration-200;
+  }
+  .btn-white {
+    @apply inline-flex items-center justify-center gap-2 bg-white text-navy
+           hover:bg-gray-50 font-semibold px-7 py-3.5 rounded-xl shadow-card
+           transition-all duration-200;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 text-navy/70
+           hover:text-blue hover:bg-blue-faint font-medium
+           px-4 py-2.5 rounded-lg transition-all duration-200;
+  }
+
+  /* ── Inputs ── */
+  .inp {
+    @apply w-full bg-gray-100 border border-gray-200 text-navy
+           placeholder-gray-400 rounded-xl px-4 py-3.5 text-sm
+           focus:outline-none focus:border-blue/50 focus:ring-2
+           focus:ring-blue/10 transition-all duration-200;
+  }
+  .inp-line {
+    @apply w-full bg-transparent border-0 border-b-2 border-gray-200 text-navy
+           placeholder-gray-400 py-3 px-0 text-sm focus:outline-none
+           focus:border-blue transition-all duration-200;
+  }
+
+  /* ── Badges / Chips ── */
+  .chip        { @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold; }
+  .chip-blue   { @apply chip bg-blue/10 text-blue; }
+  .chip-teal   { @apply chip bg-teal/15 text-teal-dark; }
+  .chip-coral  { @apply chip bg-coral/10 text-coral-dark; }
+  .chip-gray   { @apply chip bg-gray-200 text-gray-600; }
+  .chip-green  { @apply chip bg-green-100 text-green-700; }
+
+  /* badge (smaller, used on cards) */
+  .badge       { @apply chip text-[11px]; }
+  .badge-blue  { @apply badge bg-blue/10 text-blue; }
+  .badge-coral { @apply badge bg-coral/10 text-coral-dark; }
+  .badge-teal  { @apply badge bg-teal/10 text-teal-dark; }
+  .badge-gray  { @apply badge bg-gray-200 text-gray-600; }
+
+  /* ── Typography ── */
+  .lbl   { @apply block text-blue font-bold text-xs uppercase tracking-widest mb-2; }
+  .h2    { @apply text-3xl md:text-[2.5rem] font-black text-navy leading-tight; }
+  .sub   { @apply text-gray-500 text-base md:text-lg leading-relaxed mt-4; }
+  .nlink { @apply text-navy/70 hover:text-blue font-medium text-sm transition-colors; }
+
+  /* ── Accordion ── */
+  .acc-row  { @apply border-b border-gray-200 last:border-0; }
+  .acc-btn  {
+    @apply w-full flex items-center justify-between py-4 text-left
+           font-semibold text-navy hover:text-blue transition-colors text-[15px];
+  }
+  .faq-row  { @apply border-b border-white/10 last:border-0; }
+  .faq-btn  {
+    @apply w-full flex items-center justify-between py-4 text-left
+           font-semibold text-white/90 hover:text-white transition-colors text-[15px];
+  }
+
+  /* ── Section dividers ── */
+  .sec-dark  { @apply bg-surface-dark; }
+  .sec-mid   { @apply bg-surface-mid; }
+  .sec-white { @apply bg-white; }
+
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ── Admin Terminal Theme ── */
+  .glass-card {
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 12px;
+  }
+  .input-field {
+    @apply w-full rounded-md px-3 py-2.5 text-sm focus:outline-none transition-all duration-200;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    color: #e6edf3;
+  }
+  .input-field::placeholder { color: #6e7681; }
+  .input-field:focus {
+    border-color: rgba(63,185,80,0.5);
+    box-shadow: 0 0 0 3px rgba(63,185,80,0.08);
+  }
+  select.input-field option { background: #161b22; color: #e6edf3; }
+
+  .tm-table {
+    @apply w-full text-sm;
+    border-collapse: collapse;
+  }
+  .tm-table thead tr {
+    border-bottom: 1px solid #21262d;
+  }
+  .tm-table thead th {
+    @apply px-4 py-3 text-left font-mono text-[10px] uppercase tracking-widest;
+    color: #6e7681;
+  }
+  .tm-table tbody tr {
+    border-bottom: 1px solid rgba(33,38,45,0.6);
+    transition: background 0.15s;
+  }
+  .tm-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+  .tm-table tbody td { @apply px-4 py-3; color: #e6edf3; }
+  .tm-table tbody td.muted { color: #8b949e; }
+}

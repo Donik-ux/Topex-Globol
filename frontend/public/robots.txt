@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /courses/
+Allow: /blog/
+
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /api/
+
+Sitemap: https://topex.example.com/sitemap.xml

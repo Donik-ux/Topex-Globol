@@ -1,0 +1,115 @@
+{
+  "nav": {
+    "home": "Home",
+    "courses": "Courses",
+    "blog": "Blog",
+    "login": "Sign In",
+    "register": "Get Started",
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "logout": "Logout",
+    "admin": "Admin Panel"
+  },
+  "hero": {
+    "badge": "The Future of Learning",
+    "title": "Master Skills That",
+    "titleAccent": "Actually Matter",
+    "subtitle": "Join thousands of learners building real-world expertise through structured, expert-led courses.",
+    "cta": "Start Learning Free",
+    "ctaSecondary": "Explore Courses",
+    "stats": {
+      "courses": "Courses",
+      "students": "Students",
+      "instructors": "Instructors"
+    }
+  },
+  "courses": {
+    "title": "Featured Courses",
+    "subtitle": "Explore our curated collection of expert-led courses",
+    "viewAll": "View All Courses",
+    "enroll": "Enroll Now",
+    "free": "Free",
+    "lessons": "lessons",
+    "students": "students",
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "notFound": "No courses found",
+    "search": "Search courses..."
+  },
+  "auth": {
+    "loginTitle": "Welcome Back",
+    "loginSubtitle": "Sign in to continue your learning journey",
+    "registerTitle": "Join TOPEX",
+    "registerSubtitle": "Start your learning journey today",
+    "name": "Full Name",
+    "email": "Email Address",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "submit": "Sign In",
+    "submitRegister": "Create Account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signUp": "Sign up",
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot password?"
+  },
+  "blog": {
+    "title": "Latest Articles",
+    "subtitle": "Insights, tutorials, and news from the TOPEX team",
+    "readMore": "Read Article",
+    "minRead": "min read",
+    "viewAll": "View All Articles"
+  },
+  "profile": {
+    "title": "My Profile",
+    "editProfile": "Edit Profile",
+    "uploadAvatar": "Upload Photo",
+    "enrolledCourses": "My Courses",
+    "progress": "Progress",
+    "bio": "Bio",
+    "saveChanges": "Save Changes"
+  },
+  "admin": {
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "courses": "Courses",
+    "blog": "Blog",
+    "totalUsers": "Total Users",
+    "totalCourses": "Total Courses",
+    "totalArticles": "Total Articles",
+    "newThisMonth": "New This Month",
+    "recentUsers": "Recent Users",
+    "recentCourses": "Recent Courses",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "edit": "Edit",
+    "delete": "Delete",
+    "create": "Create New",
+    "actions": "Actions"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "noData": "No data available",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "search": "Search",
+    "filter": "Filter",
+    "all": "All"
+  },
+  "footer": {
+    "tagline": "Building the future of education, one course at a time.",
+    "links": "Quick Links",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "rights": "All rights reserved."
+  }
+}

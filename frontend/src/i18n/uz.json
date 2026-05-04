@@ -1,0 +1,115 @@
+{
+  "nav": {
+    "home": "Bosh sahifa",
+    "courses": "Kurslar",
+    "blog": "Blog",
+    "login": "Kirish",
+    "register": "Boshlash",
+    "dashboard": "Panel",
+    "profile": "Profil",
+    "logout": "Chiqish",
+    "admin": "Admin panel"
+  },
+  "hero": {
+    "badge": "O'qitishning kelajagi",
+    "title": "Haqiqatan muhim",
+    "titleAccent": "ko'nikmalarni o'rganing",
+    "subtitle": "Minglab o'quvchilar bilan qo'shiling va mutaxassislik darajasiga erishing.",
+    "cta": "Bepul boshlash",
+    "ctaSecondary": "Kurslarni ko'rish",
+    "stats": {
+      "courses": "Kurs",
+      "students": "O'quvchi",
+      "instructors": "O'qituvchi"
+    }
+  },
+  "courses": {
+    "title": "Mashhur kurslar",
+    "subtitle": "Ekspertlar tomonidan tayyorlangan kurslar to'plamini o'rganing",
+    "viewAll": "Barcha kurslar",
+    "enroll": "Ro'yxatdan o'tish",
+    "free": "Bepul",
+    "lessons": "dars",
+    "students": "o'quvchi",
+    "level": {
+      "beginner": "Boshlang'ich",
+      "intermediate": "O'rta",
+      "advanced": "Ilg'or"
+    },
+    "notFound": "Kurslar topilmadi",
+    "search": "Kurslarni qidirish..."
+  },
+  "auth": {
+    "loginTitle": "Xush kelibsiz",
+    "loginSubtitle": "O'qishni davom ettirish uchun kiring",
+    "registerTitle": "TOPEX'ga qo'shiling",
+    "registerSubtitle": "Bugun o'qishni boshlang",
+    "name": "To'liq ism",
+    "email": "Elektron pochta",
+    "password": "Parol",
+    "confirmPassword": "Parolni tasdiqlang",
+    "submit": "Kirish",
+    "submitRegister": "Hisob yaratish",
+    "noAccount": "Hisobingiz yo'qmi?",
+    "hasAccount": "Hisobingiz bormi?",
+    "signUp": "Ro'yxatdan o'tish",
+    "signIn": "Kirish",
+    "forgotPassword": "Parolni unutdingizmi?"
+  },
+  "blog": {
+    "title": "So'nggi maqolalar",
+    "subtitle": "TOPEX jamoasidan tushunchalar va yangiliklar",
+    "readMore": "Maqolani o'qish",
+    "minRead": "daqiqa o'qish",
+    "viewAll": "Barcha maqolalar"
+  },
+  "profile": {
+    "title": "Mening profilim",
+    "editProfile": "Tahrirlash",
+    "uploadAvatar": "Rasm yuklash",
+    "enrolledCourses": "Mening kurslarim",
+    "progress": "Jarayon",
+    "bio": "Men haqimda",
+    "saveChanges": "Saqlash"
+  },
+  "admin": {
+    "dashboard": "Boshqaruv paneli",
+    "users": "Foydalanuvchilar",
+    "courses": "Kurslar",
+    "blog": "Blog",
+    "totalUsers": "Jami foydalanuvchilar",
+    "totalCourses": "Jami kurslar",
+    "totalArticles": "Jami maqolalar",
+    "newThisMonth": "Bu oydagi yangilar",
+    "recentUsers": "So'nggi foydalanuvchilar",
+    "recentCourses": "So'nggi kurslar",
+    "publish": "Chop etish",
+    "unpublish": "Chop etishni bekor qilish",
+    "edit": "Tahrirlash",
+    "delete": "O'chirish",
+    "create": "Yangi yaratish",
+    "actions": "Amallar"
+  },
+  "common": {
+    "loading": "Yuklanmoqda...",
+    "error": "Xatolik yuz berdi",
+    "noData": "Ma'lumot yo'q",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "confirm": "Tasdiqlash",
+    "delete": "O'chirish",
+    "edit": "Tahrirlash",
+    "back": "Orqaga",
+    "search": "Qidirish",
+    "filter": "Filtr",
+    "all": "Barchasi"
+  },
+  "footer": {
+    "tagline": "Ta'limning kelajagini birga quraylik.",
+    "links": "Tezkor havolalar",
+    "legal": "Huquqiy ma'lumot",
+    "privacy": "Maxfiylik siyosati",
+    "terms": "Foydalanish shartlari",
+    "rights": "Barcha huquqlar himoyalangan."
+  }
+}
