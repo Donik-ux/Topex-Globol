@@ -16,6 +16,9 @@ const updateSettings = async (req, res) => {
     let settings = await SiteSettings.findOne();
     if (!settings) settings = new SiteSettings();
     Object.assign(settings, req.body);
+    ['subjects', 'extras', 'features', 'coursesHighlights', 'scholarshipCards'].forEach(f => {
+      if (req.body[f] !== undefined) settings.markModified(f);
+    });
     await settings.save();
     return sendSuccess(res, { data: settings }, 'Sayt sozlamalari saqlandi');
   } catch (e) {
@@ -23,4 +26,14 @@ const updateSettings = async (req, res) => {
   }
 };
 
-module.exports = { getSettings, updateSettings };
+const uploadSettingsImage = async (req, res) => {
+  try {
+    if (!req.file) return sendError(res, 'Rasm yuklanmadi', 400);
+    const url = `/uploads/gallery/${req.file.filename}`;
+    return sendSuccess(res, { data: { url } }, 'Rasm yuklandi');
+  } catch (e) {
+    return sendError(res, e.message);
+  }
+};
+
+module.exports = { getSettings, updateSettings, uploadSettingsImage };

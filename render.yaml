@@ -21,7 +21,7 @@ services:
       - key: JWT_REFRESH_EXPIRE
         value: 7d
       - key: CLIENT_URL
-        sync: false
+        value: https://topex-client.onrender.com
       - key: MAX_FILE_SIZE
         value: 26214400
       - key: ADMIN_EMAIL
@@ -30,3 +30,16 @@ services:
         sync: false
       - key: ADMIN_NAME
         value: Super Admin
+
+  - type: static
+    name: topex-client
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://topex-backend.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

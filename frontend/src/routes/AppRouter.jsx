@@ -24,6 +24,8 @@ const AdminTestimonials = lazy(() => import('../pages/admin/AdminTestimonials'))
 const AdminFAQ          = lazy(() => import('../pages/admin/AdminFAQ'));
 const AdminScholarships = lazy(() => import('../pages/admin/AdminScholarships'));
 const AdminSettings     = lazy(() => import('../pages/admin/AdminSettings'));
+const AdminHomeVideos   = lazy(() => import('../pages/admin/AdminHomeVideos'));
+const AdminSiteEditor   = lazy(() => import('../pages/admin/AdminSiteEditor'));
 
 const Loader = () => (
   <div className="min-h-screen flex items-center justify-center">
@@ -67,6 +69,8 @@ const AppRouter = () => (
         <Route path="faq"          element={<AdminFAQ />} />
         <Route path="scholarships" element={<AdminScholarships />} />
         <Route path="settings"     element={<AdminSettings />} />
+        <Route path="home-videos"  element={<AdminHomeVideos />} />
+        <Route path="site-editor"  element={<AdminSiteEditor />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

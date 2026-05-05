@@ -1,16 +1,32 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Phone, Mail, MapPin, Play, Camera, Share2, Send } from 'lucide-react';
+import api from '../services/api';
 
 const Footer = () => {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    api.get('/settings').then(r => { if (r.data.data) setSettings(r.data.data); }).catch(() => {});
+  }, []);
+
+  const phone    = settings?.phone    || '+998 90 989 84 47';
+  const email    = settings?.email    || 'info@topex.uz';
+  const address  = settings?.address  || "Toshkent, Chilonzor tumani, Cho'pon ota ko'chasi 39-uy";
+  const hours    = settings?.workingHours || 'Du–Ju: 08:00 – 18:00';
+  const youtube  = settings?.youtube  || 'https://youtube.com';
+  const instagram= settings?.instagram|| 'https://instagram.com/topex_school';
+  const facebook = settings?.facebook || 'https://facebook.com';
+  const telegram = settings?.telegram || 'https://t.me/topex_school';
 
   const socials = [
-    { Icon: Play,   href: 'https://youtube.com',               label: 'YouTube' },
-    { Icon: Camera, href: 'https://instagram.com/topex_school', label: 'Instagram' },
-    { Icon: Share2, href: 'https://facebook.com',              label: 'Facebook' },
-    { Icon: Send,   href: 'https://t.me/topex_school',         label: 'Telegram' },
+    { Icon: Play,   href: youtube,   label: 'YouTube' },
+    { Icon: Camera, href: instagram, label: 'Instagram' },
+    { Icon: Share2, href: facebook,  label: 'Facebook' },
+    { Icon: Send,   href: telegram,  label: 'Telegram' },
   ];
 
   return (
@@ -30,8 +46,7 @@ const Footer = () => {
               />
             </Link>
             <p className="text-white/50 text-sm leading-relaxed mb-6">
-              Toshkent, Chilonzor tumanidagi zamonaviy xususiy texnikum.
-              10-11 sinflar. Sifatli ta'lim, tajribali o'qituvchilar.
+              {settings?.footerDescription || "Toshkent, Chilonzor tumanidagi zamonaviy xususiy texnikum. 10-11 sinflar. Sifatli ta'lim, tajribali o'qituvchilar."}
             </p>
             <div className="flex gap-3">
               {socials.map(({ Icon, href, label }) => (
@@ -59,7 +74,8 @@ const Footer = () => {
               {[
                 { to: '/',        label: 'Bosh sahifa' },
                 { to: '/courses', label: 'Kurslar' },
-                { to: '/blog',    label: 'Blog' },
+                { to: '/blog',    label: 'Videolar' },
+                { to: '/gallery', label: 'Galereya' },
                 { to: '/login',   label: 'Kirish' },
                 { to: '/register',label: "Ro'yxatdan o'tish" },
               ].map(({ to, label }) => (
@@ -82,17 +98,9 @@ const Footer = () => {
               Ish vaqti
             </h4>
             <ul className="space-y-3 text-sm text-white/50">
-              <li className="flex justify-between">
-                <span className="text-coral font-semibold">Du–Ju</span>
-                <span>08:00 – 18:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span className="text-coral font-semibold">Shanba</span>
-                <span>09:00 – 13:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span className="text-white/30">Yakshanba</span>
-                <span className="text-white/30">Dam olish</span>
+              <li className="flex justify-between gap-4">
+                <span className="text-coral font-semibold whitespace-nowrap">Ish vaqti</span>
+                <span className="text-right">{hours}</span>
               </li>
             </ul>
             <div className="mt-7 pt-6 border-t border-white/10">
@@ -113,25 +121,25 @@ const Footer = () => {
             </h4>
             <ul className="space-y-4">
               <li>
-                <a href="tel:+998909898447"
+                <a href={`tel:${phone.replace(/\s/g, '')}`}
                   className="flex items-start gap-3 text-white/55 hover:text-coral transition-colors group">
                   <div className="w-8 h-8 bg-white/8 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-coral transition-colors">
                     <Phone size={14} className="group-hover:text-white" />
                   </div>
                   <div>
-                    <p className="text-white font-semibold text-sm">+998 90 989 84 47</p>
+                    <p className="text-white font-semibold text-sm">{phone}</p>
                     <p className="text-white/40 text-xs">Asosiy aloqa</p>
                   </div>
                 </a>
               </li>
               <li>
-                <a href="mailto:info@topex.uz"
+                <a href={`mailto:${email}`}
                   className="flex items-start gap-3 text-white/55 hover:text-coral transition-colors group">
                   <div className="w-8 h-8 bg-white/8 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-coral transition-colors">
                     <Mail size={14} className="group-hover:text-white" />
                   </div>
                   <div>
-                    <p className="text-white font-semibold text-sm">info@topex.uz</p>
+                    <p className="text-white font-semibold text-sm">{email}</p>
                     <p className="text-white/40 text-xs">Email</p>
                   </div>
                 </a>
@@ -143,9 +151,7 @@ const Footer = () => {
                   </div>
                   <div>
                     <p className="text-white font-semibold text-sm">Manzil</p>
-                    <p className="text-white/40 text-xs leading-relaxed">
-                      Toshkent, Chilonzor tumani,<br />Cho'pon ota ko'chasi 39-uy
-                    </p>
+                    <p className="text-white/40 text-xs leading-relaxed">{address}</p>
                   </div>
                 </div>
               </li>

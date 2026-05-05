@@ -38,15 +38,18 @@ const GalleryPage = () => {
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState('students');
   const [items, setItems] = useState(STATIC_ITEMS);
+  const [settings, setSettings] = useState(null);
 
   useEffect(() => {
+    api.get('/settings').then(r => { if (r.data.data) setSettings(r.data.data); }).catch(() => {});
     api.get('/gallery').then(res => {
       const data = res.data.data || [];
       if (data.length > 0) {
-        const dbItems = data.map(i => ({ ...i, src: `${API_URL}${i.image}` }));
-        const dbCategories = new Set(dbItems.map(i => i.category));
-        const staticFallback = STATIC_ITEMS.filter(i => !dbCategories.has(i.category));
-        setItems([...dbItems, ...staticFallback]);
+        const dbItems = data.map(i => ({
+          ...i,
+          src: i.image?.startsWith('/assets') ? i.image : `${API_URL}${i.image}`,
+        }));
+        setItems(dbItems);
       }
     }).catch(() => {});
   }, []);
@@ -59,19 +62,25 @@ const GalleryPage = () => {
       </Helmet>
 
       {/* ── Hero ── */}
-      <section className="bg-hero-bg py-16 md:py-24 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue/5 rounded-full blur-[100px]"></div>
+      <section className="relative py-24 md:py-36 overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url('${settings?.galleryHeroImage || '/assets/images/DSC01036.jpg'}')` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy/80 via-navy/70 to-navy/90" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-blue/20 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-coral/10 rounded-full blur-[100px]" />
         <div className="wrap relative z-10">
           <motion.div {...up(0)} className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-blue/10 text-blue rounded-full
-                            px-4 py-2 text-sm font-semibold mb-6">
+            <div className="inline-flex items-center gap-2 bg-white/10 text-white/80 backdrop-blur-md
+                            border border-white/15 rounded-full px-4 py-2 text-sm font-semibold mb-6">
               <Camera size={15} /> Bizning Galereya
             </div>
-            <h1 className="text-4xl md:text-6xl font-black text-navy leading-[1.1] mb-6">
-              Topex hayoti <span className="text-blue">kadrlarda</span>
+            <h1 className="text-4xl md:text-6xl font-black text-white leading-[1.1] mb-6 drop-shadow-lg">
+              {settings?.galleryHeroTitle || 'Topex hayoti kadrlarda'}
             </h1>
-            <p className="text-gray-500 text-lg md:text-xl leading-relaxed">
-              Ta'lim jarayoni, tadbirlar va talabalarimizning muvaffaqiyatlaridan eng yorqin lavhalar.
+            <p className="text-white/65 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">
+              {settings?.galleryHeroSubtitle || "Ta'lim jarayoni, tadbirlar va talabalarimizning muvaffaqiyatlaridan eng yorqin lavhalar."}
             </p>
           </motion.div>
         </div>

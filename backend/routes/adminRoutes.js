@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { protect, restrictTo } = require('../middleware/auth');
-const { uploadGallery, uploadTestimonial, handleMulterError } = require('../middleware/upload');
+const { uploadGallery, uploadTestimonial, uploadVideo, handleMulterError } = require('../middleware/upload');
 
 const {
   getDashboardStats, getUsers, getUserById, updateUser, deleteUser, toggleUserBlock,
@@ -13,7 +13,8 @@ const { getAdminGallery, createGalleryItem, updateGalleryItem, deleteGalleryItem
 const { getAdminTestimonials, createTestimonial, updateTestimonial, deleteTestimonial } = require('../controllers/testimonialController');
 const { getAdminFaqs, createFaq, updateFaq, deleteFaq } = require('../controllers/faqController');
 const { getAdminScholarships, createScholarship, updateScholarship, deleteScholarship } = require('../controllers/scholarshipController');
-const { getSettings, updateSettings } = require('../controllers/settingsController');
+const { getSettings, updateSettings, uploadSettingsImage } = require('../controllers/settingsController');
+const { getAdminHomeVideos, createHomeVideo, updateHomeVideo, deleteHomeVideo } = require('../controllers/homeVideoController');
 
 const adminOnly = [protect, restrictTo('ADMIN', 'SUPER_ADMIN')];
 
@@ -65,5 +66,12 @@ router.delete('/scholarships/:id', ...adminOnly, deleteScholarship);
 // Sayt sozlamalari
 router.get('/settings', ...adminOnly, getSettings);
 router.put('/settings', ...adminOnly, updateSettings);
+router.post('/settings/upload-image', ...adminOnly, uploadGallery.single('image'), handleMulterError, uploadSettingsImage);
+
+// Bosh sahifa videolari
+router.get('/home-videos', ...adminOnly, getAdminHomeVideos);
+router.post('/home-videos', ...adminOnly, uploadVideo.single('video'), handleMulterError, createHomeVideo);
+router.put('/home-videos/:id', ...adminOnly, uploadVideo.single('video'), handleMulterError, updateHomeVideo);
+router.delete('/home-videos/:id', ...adminOnly, deleteHomeVideo);
 
 module.exports = router;

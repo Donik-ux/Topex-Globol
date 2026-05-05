@@ -51,9 +51,18 @@ const getCourseBySlug = async (req, res) => {
   }
 };
 
+const normalizeCourseData = (body) => {
+  const data = { ...body };
+  ['isActive', 'isFree', 'isFeatured'].forEach((k) => {
+    if (data[k] !== undefined) data[k] = data[k] === 'true' || data[k] === true;
+  });
+  if (data.price !== undefined && data.price !== '') data.price = Number(data.price);
+  return data;
+};
+
 const createCourse = async (req, res) => {
   try {
-    const data = { ...req.body, createdBy: req.user._id };
+    const data = { ...normalizeCourseData(req.body), createdBy: req.user._id };
     if (req.file) data.image = `/uploads/images/${req.file.filename}`;
 
     const course = await Course.create(data);
@@ -65,7 +74,7 @@ const createCourse = async (req, res) => {
 
 const updateCourse = async (req, res) => {
   try {
-    const updates = { ...req.body };
+    const updates = normalizeCourseData(req.body);
     if (req.file) updates.image = `/uploads/images/${req.file.filename}`;
 
     const course = await Course.findByIdAndUpdate(req.params.id, updates, {

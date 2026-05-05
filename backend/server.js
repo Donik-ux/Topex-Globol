@@ -22,6 +22,7 @@ const { getTestimonials } = require('./controllers/testimonialController');
 const { getFaqs } = require('./controllers/faqController');
 const { getScholarships } = require('./controllers/scholarshipController');
 const { getSettings } = require('./controllers/settingsController');
+const { getHomeVideos } = require('./controllers/homeVideoController');
 
 const app = express();
 
@@ -94,6 +95,7 @@ app.get('/api/testimonials', getTestimonials);
 app.get('/api/faq', getFaqs);
 app.get('/api/scholarships', getScholarships);
 app.get('/api/settings', getSettings);
+app.get('/api/home-videos', getHomeVideos);
 
 // ─── Sog'lik tekshiruvi ───────────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {

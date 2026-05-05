@@ -40,13 +40,22 @@ const getArticleBySlug = async (req, res) => {
   }
 };
 
+const normalizeArticleData = (body) => {
+  const data = { ...body };
+  if (typeof data.tags === 'string') {
+    data.tags = data.tags.split(',').map((t) => t.trim()).filter(Boolean);
+  }
+  if (data.isPublished !== undefined) {
+    data.isPublished = data.isPublished === 'true' || data.isPublished === true;
+  }
+  return data;
+};
+
 const createArticle = async (req, res) => {
   try {
-    const data = { ...req.body, author: req.user._id };
+    const data = { ...normalizeArticleData(req.body), author: req.user._id };
     if (req.file) data.image = `/uploads/posts/${req.file.filename}`;
-    if (data.isPublished === 'true' || data.isPublished === true) {
-      data.publishedAt = new Date();
-    }
+    if (data.isPublished) data.publishedAt = new Date();
 
     const article = await Article.create(data);
     await article.populate('author', 'name avatar');
@@ -59,7 +68,7 @@ const createArticle = async (req, res) => {
 
 const updateArticle = async (req, res) => {
   try {
-    const updates = { ...req.body };
+    const updates = normalizeArticleData(req.body);
     if (req.file) updates.image = `/uploads/posts/${req.file.filename}`;
 
     const article = await Article.findByIdAndUpdate(req.params.id, updates, {

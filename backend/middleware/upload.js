@@ -25,11 +25,22 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-const createUpload = (folder) =>
+const videoFilter = (req, file, cb) => {
+  const allowed = /mp4|mov|avi|wmv|mkv|webm/;
+  const extname = allowed.test(path.extname(file.originalname).toLowerCase());
+  const mimetype = file.mimetype.startsWith('video/');
+  if (extname && mimetype) {
+    cb(null, true);
+  } else {
+    cb(new Error('Faqat video fayllari qabul qilinadi (mp4, mov, avi, webm, etc.)'));
+  }
+};
+
+const createUpload = (folder, filter = fileFilter, size = 5) =>
   multer({
     storage: storage(folder),
-    limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE) || 5 * 1024 * 1024 },
-    fileFilter,
+    limits: { fileSize: size * 1024 * 1024 },
+    fileFilter: filter,
   });
 
 const uploadImage = createUpload('images');
@@ -37,11 +48,12 @@ const uploadAvatar = createUpload('avatars');
 const uploadPost = createUpload('posts');
 const uploadGallery = createUpload('gallery');
 const uploadTestimonial = createUpload('testimonials');
+const uploadVideo = createUpload('videos', videoFilter, 100); // 100MB max for videos
 
 const handleMulterError = (err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
-      return sendError(res, 'Fayl hajmi juda katta (max 25MB)', 400);
+      return sendError(res, 'Fayl hajmi juda katta', 400);
     }
     return sendError(res, err.message, 400);
   }
@@ -49,4 +61,7 @@ const handleMulterError = (err, req, res, next) => {
   next();
 };
 
-module.exports = { uploadImage, uploadAvatar, uploadPost, uploadGallery, uploadTestimonial, handleMulterError };
+module.exports = { 
+  uploadImage, uploadAvatar, uploadPost, uploadGallery, uploadTestimonial, 
+  uploadVideo, handleMulterError 
+};

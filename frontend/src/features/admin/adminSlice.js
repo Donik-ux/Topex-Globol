@@ -34,23 +34,29 @@ const adminSlice = createSlice({
     dashboard: null,
     users: [],
     usersMeta: null,
+    usersLoading: false,
     applications: [],
     applicationsMeta: null,
     applicationsLoading: false,
     loading: false,
     error: null,
   },
-  reducers: {},
+  reducers: {
+    clearDashboard: (state) => { state.dashboard = null; },
+  },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchDashboard.pending,   (state) => { state.loading = true; })
+      .addCase(fetchDashboard.pending,   (state) => { state.loading = true; state.error = null; })
       .addCase(fetchDashboard.fulfilled, (state, { payload }) => { state.loading = false; state.dashboard = payload; })
       .addCase(fetchDashboard.rejected,  (state, { payload }) => { state.loading = false; state.error = payload; })
 
+      .addCase(fetchAdminUsers.pending,   (state) => { state.usersLoading = true; })
       .addCase(fetchAdminUsers.fulfilled, (state, { payload }) => {
+        state.usersLoading = false;
         state.users = payload.users;
         state.usersMeta = payload.meta;
       })
+      .addCase(fetchAdminUsers.rejected,  (state) => { state.usersLoading = false; })
 
       .addCase(fetchAdminApplications.pending,   (state) => { state.applicationsLoading = true; })
       .addCase(fetchAdminApplications.fulfilled, (state, { payload }) => {
@@ -62,4 +68,5 @@ const adminSlice = createSlice({
   },
 });
 
+export const { clearDashboard } = adminSlice.actions;
 export default adminSlice.reducer;

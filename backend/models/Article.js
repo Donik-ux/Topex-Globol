@@ -25,6 +25,10 @@ const articleSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    videoUrl: {
+      type: String,
+      default: null,
+    },
     category: {
       type: String,
       default: 'Yangiliklar',

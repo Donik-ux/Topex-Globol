@@ -3,6 +3,10 @@ const Course = require('../models/Course');
 const Article = require('../models/Article');
 const Enrollment = require('../models/Enrollment');
 const Application = require('../models/Application');
+const Gallery = require('../models/Gallery');
+const Testimonial = require('../models/Testimonial');
+const Faq = require('../models/Faq');
+const Scholarship = require('../models/Scholarship');
 const paginate = require('../utils/paginate');
 const { sendSuccess, sendError, sendPaginated } = require('../utils/response');
 
@@ -10,6 +14,10 @@ const { sendSuccess, sendError, sendPaginated } = require('../utils/response');
 
 const getDashboardStats = async (req, res) => {
   try {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const weekStart  = new Date(now); weekStart.setDate(now.getDate() - 7);
+
     const [
       totalUsers,
       totalCourses,
@@ -17,8 +25,15 @@ const getDashboardStats = async (req, res) => {
       totalEnrollments,
       totalApplications,
       newApplications,
+      todayApplications,
+      weekApplications,
       recentUsers,
       recentApplications,
+      totalGallery,
+      totalTestimonials,
+      totalFAQs,
+      totalScholarships,
+      applicationsByStatus,
     ] = await Promise.all([
       User.countDocuments({ role: 'USER' }),
       Course.countDocuments({ isActive: true }),
@@ -26,11 +41,19 @@ const getDashboardStats = async (req, res) => {
       Enrollment.countDocuments(),
       Application.countDocuments(),
       Application.countDocuments({ status: 'yangi' }),
+      Application.countDocuments({ createdAt: { $gte: todayStart } }),
+      Application.countDocuments({ createdAt: { $gte: weekStart } }),
       User.find({ role: 'USER' }).sort({ createdAt: -1 }).limit(5).select('name email createdAt'),
       Application.find()
         .sort({ createdAt: -1 })
         .limit(5)
-        .select('fullName phone grade status createdAt'),
+        .select('fullName phone grade status createdAt')
+        .populate('course', 'title'),
+      Gallery.countDocuments(),
+      Testimonial.countDocuments({ isActive: true }),
+      Faq.countDocuments({ isActive: true }),
+      Scholarship.countDocuments({ isActive: true }),
+      Application.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
     ]);
 
     const monthlyEnrollments = await Enrollment.aggregate([
@@ -54,6 +77,13 @@ const getDashboardStats = async (req, res) => {
           totalEnrollments,
           totalApplications,
           newApplications,
+          todayApplications,
+          weekApplications,
+          totalGallery,
+          totalTestimonials,
+          totalFAQs,
+          totalScholarships,
+          applicationsByStatus,
         },
         recentUsers,
         recentApplications,
@@ -179,11 +209,17 @@ const toggleUserBlock = async (req, res) => {
 
 const getApplications = async (req, res) => {
   try {
-    const { page = 1, limit = 20, status, grade } = req.query;
+    const { page = 1, limit = 20, status, grade, search } = req.query;
 
     const query = {};
     if (status) query.status = status;
     if (grade) query.grade = grade;
+    if (search) {
+      query.$or = [
+        { fullName: { $regex: search, $options: 'i' } },
+        { phone: { $regex: search, $options: 'i' } },
+      ];
+    }
 
     const { data, meta } = await paginate(Application, query, {
       page,

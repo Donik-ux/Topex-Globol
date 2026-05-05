@@ -1,34 +1,85 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Settings, Save, Phone, Mail, MapPin, Clock, Globe, RefreshCw } from 'lucide-react';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 
+const API_URL = import.meta.env.VITE_API_URL || '';
+const imgSrc = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('/assets')) return url;
+  return `${API_URL}${url}`;
+};
+
+const ImageUploadField = ({ label, value, onChange, hint }) => {
+  const ref = useRef();
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('image', file);
+    try {
+      setUploading(true);
+      const res = await api.post('/admin/settings/upload-image', fd);
+      onChange(res.data.data.url);
+      toast.success('Rasm yuklandi');
+    } catch {
+      toast.error('Yuklashda xatolik');
+    } finally {
+      setUploading(false);
+      if (ref.current) ref.current.value = '';
+    }
+  };
+
+  return (
+    <div>
+      <label className="block font-mono text-xs mb-2" style={{ color: '#61677A' }}>{label}</label>
+      {hint && <p className="font-mono text-[10px] mb-2" style={{ color: '#9CA3AF' }}>{hint}</p>}
+      <div className="flex items-center gap-3 flex-wrap">
+        {value && (
+          <img src={imgSrc(value)} alt="" className="w-20 h-20 object-cover rounded-xl"
+            style={{ border: '1px solid #E5E7EA' }} />
+        )}
+        <button type="button" onClick={() => ref.current?.click()} disabled={uploading}
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors disabled:opacity-60"
+          style={{ border: '2px dashed #D8D9DA', color: '#2563EB', background: '#EFF6FF' }}
+          onMouseEnter={e => e.currentTarget.style.borderColor = '#2563EB'}
+          onMouseLeave={e => e.currentTarget.style.borderColor = '#D8D9DA'}>
+          {uploading ? 'Yuklanmoqda...' : '+ Rasm yuklash'}
+        </button>
+        <input ref={ref} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      </div>
+    </div>
+  );
+};
+
 const Field = ({ label, value, onChange, placeholder, type = 'text', icon: Icon }) => (
   <div>
-    <label className="flex items-center gap-1.5 font-mono text-xs mb-1" style={{ color: '#8b949e' }}>
+    <label className="flex items-center gap-1.5 font-mono text-xs mb-1" style={{ color: '#61677A' }}>
       {Icon && <Icon size={11} />} {label}
     </label>
     <input
       type={type} value={value} onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
       className="w-full px-3 py-2 rounded-lg font-mono text-sm outline-none transition-colors"
-      style={{ background: '#0d1117', border: '1px solid #30363d', color: '#e6edf3' }}
-      onFocus={e => e.target.style.borderColor = '#58a6ff'}
-      onBlur={e => e.target.style.borderColor = '#30363d'}
+      style={{ background: '#FFFFFF', border: '1px solid #D8D9DA', color: '#272829' }}
+      onFocus={e => e.target.style.borderColor = '#2563EB'}
+      onBlur={e => e.target.style.borderColor = '#D8D9DA'}
     />
   </div>
 );
 
 const TextAreaField = ({ label, value, onChange, placeholder, rows = 3 }) => (
   <div>
-    <label className="block font-mono text-xs mb-1" style={{ color: '#8b949e' }}>{label}</label>
+    <label className="block font-mono text-xs mb-1" style={{ color: '#61677A' }}>{label}</label>
     <textarea
       value={value} onChange={e => onChange(e.target.value)}
       placeholder={placeholder} rows={rows}
       className="w-full px-3 py-2 rounded-lg font-mono text-sm outline-none resize-none transition-colors"
-      style={{ background: '#0d1117', border: '1px solid #30363d', color: '#e6edf3' }}
-      onFocus={e => e.target.style.borderColor = '#58a6ff'}
-      onBlur={e => e.target.style.borderColor = '#30363d'}
+      style={{ background: '#FFFFFF', border: '1px solid #D8D9DA', color: '#272829' }}
+      onFocus={e => e.target.style.borderColor = '#2563EB'}
+      onBlur={e => e.target.style.borderColor = '#D8D9DA'}
     />
   </div>
 );
@@ -38,8 +89,10 @@ const AdminSettings = () => {
     phone: '', phone2: '', email: '', address: '', workingHours: '', mapLink: '',
     telegram: '', instagram: '', facebook: '', youtube: '',
     heroTitle: '', heroSubtitle: '', heroBtn: '',
+    heroImage: '', heroBgImage: '', aboutImage: '',
     aboutTitle: '', aboutText: '',
     statsStudents: '', statsBranches: '', statsTeachers: '', statsGrades: '',
+    footerDescription: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -55,9 +108,11 @@ const AdminSettings = () => {
         telegram: d.telegram || '', instagram: d.instagram || '',
         facebook: d.facebook || '', youtube: d.youtube || '',
         heroTitle: d.heroTitle || '', heroSubtitle: d.heroSubtitle || '', heroBtn: d.heroBtn || '',
+        heroImage: d.heroImage || '', heroBgImage: d.heroBgImage || '', aboutImage: d.aboutImage || '',
         aboutTitle: d.aboutTitle || '', aboutText: d.aboutText || '',
         statsStudents: d.statsStudents || '', statsBranches: d.statsBranches || '',
         statsTeachers: d.statsTeachers || '', statsGrades: d.statsGrades || '',
+        footerDescription: d.footerDescription || '',
       });
     } catch { toast.error('Yuklab bo\'lmadi'); }
     finally { setLoading(false); }
@@ -78,32 +133,59 @@ const AdminSettings = () => {
   };
 
   if (loading) return (
-    <div className="text-center py-20 font-mono text-sm" style={{ color: '#6e7681' }}>Yuklanmoqda...</div>
+    <div className="text-center py-20 font-mono text-sm" style={{ color: '#61677A' }}>Yuklanmoqda...</div>
   );
 
   const Section = ({ title, children }) => (
-    <div className="rounded-xl p-5 mb-4" style={{ background: '#161b22', border: '1px solid #21262d' }}>
-      <h3 className="font-mono text-sm font-semibold mb-4 pb-3" style={{ color: '#58a6ff', borderBottom: '1px solid #21262d' }}>{title}</h3>
+    <div className="rounded-xl p-5 mb-4" style={{ background: '#FFFFFF', border: '1px solid #E5E7EA' }}>
+      <h3 className="font-mono text-sm font-semibold mb-4 pb-3" style={{ color: '#2563EB', borderBottom: '1px solid #E5E7EA' }}>{title}</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
     </div>
   );
 
   return (
-    <div style={{ color: '#e6edf3' }}>
+    <div style={{ color: '#272829' }}>
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-mono font-bold flex items-center gap-2">
-            <Settings size={20} style={{ color: '#58a6ff' }} /> Sayt Sozlamalari
+            <Settings size={20} style={{ color: '#2563EB' }} /> Sayt Sozlamalari
           </h1>
-          <p className="font-mono text-xs mt-1" style={{ color: '#6e7681' }}>Saytning umumiy ma'lumotlarini boshqaring</p>
+          <p className="font-mono text-xs mt-1" style={{ color: '#61677A' }}>Saytning umumiy ma'lumotlarini boshqaring</p>
         </div>
         <button onClick={() => load()} className="flex items-center gap-1.5 px-3 py-2 rounded-lg font-mono text-xs transition-colors"
-          style={{ background: '#21262d', color: '#8b949e' }}>
+          style={{ background: '#E5E7EA', color: '#61677A' }}>
           <RefreshCw size={12} /> Yangilash
         </button>
       </div>
 
       <form onSubmit={handleSave}>
+        <Section title="Sahifa Rasmlari">
+          <div className="md:col-span-2">
+            <ImageUploadField
+              label="Bosh sahifa — Asosiy rasm (hero image, o'ng tomonda ko'rinadi)"
+              value={form.heroImage}
+              onChange={val => setForm(p => ({ ...p, heroImage: val }))}
+              hint="Tavsiya etilgan o'lcham: 600×700px"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <ImageUploadField
+              label="Bosh sahifa — Fon rasmi (orqa, shaffof)"
+              value={form.heroBgImage}
+              onChange={val => setForm(p => ({ ...p, heroBgImage: val }))}
+              hint="Katta rasm, kam kontrast"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <ImageUploadField
+              label="'Biz Haqimizda' rasmi"
+              value={form.aboutImage}
+              onChange={val => setForm(p => ({ ...p, aboutImage: val }))}
+              hint="Kvadrat yoki portret formatda"
+            />
+          </div>
+        </Section>
+
         <Section title="Aloqa Ma'lumotlari">
           <Field label="Telefon 1" value={form.phone} onChange={set('phone')} placeholder="+998 71 123 45 67" icon={Phone} />
           <Field label="Telefon 2" value={form.phone2} onChange={set('phone2')} placeholder="+998 90 123 45 67" icon={Phone} />
@@ -150,10 +232,16 @@ const AdminSettings = () => {
           </div>
         </Section>
 
+        <Section title="Footer Tavsifi">
+          <div className="md:col-span-2">
+            <TextAreaField label="Footer uchun qisqa tavsif" value={form.footerDescription} onChange={set('footerDescription')} placeholder="Toshkent, Chilonzor tumanidagi zamonaviy xususiy texnikum..." rows={2} />
+          </div>
+        </Section>
+
         <div className="flex justify-end">
           <button type="submit" disabled={saving}
             className="flex items-center gap-2 px-6 py-3 rounded-xl font-mono text-sm font-semibold transition-all disabled:opacity-50"
-            style={{ background: '#238636', color: '#fff' }}>
+            style={{ background: '#272829', color: '#fff' }}>
             <Save size={16} />
             {saving ? 'Saqlanmoqda...' : 'Barcha o\'zgarishlarni saqlash'}
           </button>

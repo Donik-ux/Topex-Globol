@@ -40,6 +40,10 @@ const courseSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    videoUrl: {
+      type: String,
+      default: null,
+    },
     instructor: {
       name: String,
       bio: String,
@@ -53,6 +57,10 @@ const courseSchema = new mongoose.Schema(
     ],
     requirements: [String],
     outcomes: [String],
+    isFree: {
+      type: Boolean,
+      default: false,
+    },
     isActive: {
       type: Boolean,
       default: true,

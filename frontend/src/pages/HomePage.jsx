@@ -8,8 +8,11 @@ import {
   ArrowRight, CheckCircle2, Plus, Minus,
   Users, Award, Star, GraduationCap, BookOpen,
   Phone, Mail, MapPin, Clock, ChevronRight, Play,
-  Code, TrendingUp, Palette, ShieldCheck, Hotel, BarChart3, FlaskConical, Sprout, X
+  Code, TrendingUp, Palette, ShieldCheck, Hotel, BarChart3, FlaskConical, Sprout, X,
+  Cpu, Music, Camera, Globe,
 } from 'lucide-react';
+
+const ICON_MAP = { Code, TrendingUp, Palette, ShieldCheck, Hotel, BarChart3, FlaskConical, Sprout, BookOpen, Star, Award, Users, Globe, Cpu, Music, Camera };
 import { fetchCourses } from '../features/courses/coursesSlice';
 import { fetchArticles } from '../features/blog/blogSlice';
 import CourseCard from '../components/common/CourseCard';
@@ -143,6 +146,20 @@ const FEATURES = [
   },
 ];
 
+const STATIC_SCHOLARSHIP_CARDS = [
+  { title: 'SAT 1200+',       subtitle: '',            amount: '2 MLN',    amountUnit: "so'm", badge: "Deyarli bepul o'qish", colorType: 'blue' },
+  { title: 'Chet tili C1',    subtitle: 'IELTS 7.0+',  amount: '1 MLN',    amountUnit: "so'm", badge: 'Katta chegirma',       colorType: 'teal' },
+  { title: 'Chet tili B2',    subtitle: 'IELTS 5.5-6.5', amount: '500 MING', amountUnit: "so'm", badge: 'Stipendiya',          colorType: 'blue2' },
+  { title: 'Fan sertifikati', subtitle: 'B+ darajasi', amount: '500 MING', amountUnit: "so'm", badge: 'Stipendiya',           colorType: 'coral' },
+];
+
+const SC_COLORS = {
+  blue:  { grad: 'bg-blue-grad',  shadow: 'shadow-blue/5',  iconBg: 'from-blue to-blue-dark',        iconShadow: 'shadow-blue/30',  amtColor: 'text-blue',      badgeCls: 'text-coral bg-coral/10',    Icon: Award },
+  teal:  { grad: 'bg-teal-grad',  shadow: 'shadow-teal/5',  iconBg: 'from-teal-400 to-teal-600',     iconShadow: 'shadow-teal/30',  amtColor: 'text-teal-600',  badgeCls: 'text-teal-700 bg-teal-100', Icon: Star },
+  blue2: { grad: 'bg-blue-grad',  shadow: 'shadow-blue/5',  iconBg: 'from-blue-400 to-blue-600',     iconShadow: 'shadow-blue/30',  amtColor: 'text-blue',      badgeCls: 'text-blue bg-blue/10',      Icon: BookOpen },
+  coral: { grad: 'bg-coral-grad', shadow: 'shadow-coral/5', iconBg: 'from-coral to-coral-dark',      iconShadow: 'shadow-coral/30', amtColor: 'text-coral',     badgeCls: 'text-coral bg-coral/10',    Icon: CheckCircle2 },
+};
+
 const STATIC_FAQS = [
   { _id: 'f1', question: "Diplom davlat namunasidagimi?", answer: "Ha, bitiruvchilarga davlat namunasidagi diplom beriladi." },
   { _id: 'f2', question: "O'qish narxi qancha?", answer: "Oylik to'lov 2 500 000 so'm (yiliga 10 oy)." },
@@ -235,19 +252,61 @@ const HomePage = () => {
   const [faqs, setFaqs] = useState(STATIC_FAQS);
   const [reviews, setReviews] = useState(STATIC_REVIEWS);
   const [settings, setSettings] = useState(null);
+  const [homeVideos, setHomeVideos] = useState([]);
+  const [dbSubjects, setDbSubjects] = useState([]);
+  const [dbExtras, setDbExtras] = useState([]);
+  const [dbFeatures, setDbFeatures] = useState([]);
+  const [dbScholarshipCards, setDbScholarshipCards] = useState([]);
 
   useEffect(() => {
     dispatch(fetchCourses({ limit: 6 }));
     dispatch(fetchArticles({ limit: 3 }));
     api.get('/faq').then(r => { if (r.data.data?.length) setFaqs(r.data.data); }).catch(() => {});
     api.get('/testimonials').then(r => { if (r.data.data?.length) setReviews(r.data.data); }).catch(() => {});
-    api.get('/settings').then(r => { if (r.data.data) setSettings(r.data.data); }).catch(() => {});
+    api.get('/settings').then(r => {
+      const d = r.data.data;
+      if (d) {
+        setSettings(d);
+        if (d.subjects?.length > 0)         setDbSubjects(d.subjects);
+        if (d.extras?.length > 0)            setDbExtras(d.extras);
+        if (d.features?.length > 0)          setDbFeatures(d.features);
+        if (d.scholarshipCards?.length > 0)  setDbScholarshipCards(d.scholarshipCards);
+      }
+    }).catch(() => {});
+    api.get('/home-videos').then(r => { if (Array.isArray(r.data.data)) setHomeVideos(r.data.data); }).catch(() => {});
   }, [dispatch]);
 
-  const submit = e => {
+  const displaySubjects        = dbSubjects.length        > 0 ? dbSubjects        : SUBJECTS;
+  const displayExtras          = dbExtras.length          > 0 ? dbExtras          : EXTRAS;
+  const displayFeatures        = dbFeatures.length        > 0 ? dbFeatures        : FEATURES;
+  const displayScholarshipCards = dbScholarshipCards.length > 0 ? dbScholarshipCards : STATIC_SCHOLARSHIP_CARDS;
+
+  const displayVideos = homeVideos.length > 0
+    ? homeVideos.map(v => ({
+        src: v.url?.startsWith('http') ? v.url : `${API_URL}${v.url}`,
+        title: v.title,
+      }))
+    : VIDEOS;
+
+  const [submitting, setSubmitting] = useState(false);
+
+  const submit = async (e) => {
     e.preventDefault();
-    alert(`Rahmat, ${form.name}! Arizangiz qabul qilindi. Tez orada bog'lanamiz.`);
-    setForm({ name: '', phone: '', grade: '10' });
+    if (submitting) return;
+    try {
+      setSubmitting(true);
+      await api.post('/applications', {
+        fullName: form.name,
+        phone: form.phone,
+        grade: form.grade,
+      });
+      alert(`Rahmat, ${form.name}! Arizangiz qabul qilindi. Tez orada bog'lanamiz.`);
+      setForm({ name: '', phone: '', grade: '10' });
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Ariza yuborishda xatolik. Qayta urinib ko\'ring.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -260,9 +319,9 @@ const HomePage = () => {
       {/* ══ 1. HERO ══════════════════════════════════════════ */}
       <section className="relative overflow-hidden bg-white">
         {/* Background Image with transparency */}
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-15"
-          style={{ backgroundImage: "url('/assets/images/DSC01093.jpg')" }}
+          style={{ backgroundImage: `url('${settings?.heroBgImage ? (settings.heroBgImage.startsWith('/assets') ? settings.heroBgImage : `${API_URL}${settings.heroBgImage}`) : '/assets/images/DSC01093.jpg'}')` }}
         ></div>
 
         {/* Readability Overlay */}
@@ -274,19 +333,16 @@ const HomePage = () => {
             {/* Left */}
             <motion.div {...up(0)}>
               <span className="lbl">TOPEX TEXNIKUMI –</span>
-              <h1 className="text-4xl md:text-5xl lg:text-[3.2rem] font-black text-navy leading-[1.1] mb-5">
-                Kelajak kasbini<br />
-                bugun egallang —<br />
-                Repetitorsiz va<br />
-                <span className="text-blue">Sifatli ta'lim!</span>
+              <h1 className="text-4xl md:text-5xl lg:text-[3.2rem] font-black text-navy leading-[1.1] mb-5 whitespace-pre-line">
+                {settings?.heroTitle || (<>Kelajak kasbini<br />bugun egallang —<br />Repetitorsiz va<br /><span className="text-blue">Sifatli ta'lim!</span></>)}
               </h1>
               <p className="text-gray-500 text-base md:text-lg leading-relaxed max-w-md mb-8">
-                Topex Texnikumida zamonaviy yo'nalishlar, amaliy tajriba va oylik 2 000 000 so'mgacha stipendiya olish imkoniyati.
+                {settings?.heroSubtitle || "Topex Texnikumida zamonaviy yo'nalishlar, amaliy tajriba va oylik 2 000 000 so'mgacha stipendiya olish imkoniyati."}
               </p>
               <div className="flex flex-wrap gap-3 mb-10">
                 <button onClick={() => document.getElementById('courses')?.scrollIntoView({ behavior:'smooth' })}
                   className="btn-coral">
-                  Yo'nalishlarni ko'rish <ArrowRight size={18} />
+                  {settings?.heroBtn || "Yo'nalishlarni ko'rish"} <ArrowRight size={18} />
                 </button>
                 <button onClick={() => document.getElementById('ariza')?.scrollIntoView({ behavior:'smooth' })}
                   className="btn-outline">
@@ -312,7 +368,7 @@ const HomePage = () => {
             >
               <div className="relative">
                 <img
-                  src="/assets/posts/smm-01.jpg"
+                  src={settings?.heroImage ? (settings.heroImage.startsWith('/assets') ? settings.heroImage : `${API_URL}${settings.heroImage}`) : '/assets/posts/smm-01.jpg'}
                   alt="Topex Texnikumi o'quvchisi"
                   className="w-full max-w-[520px] ml-auto rounded-3xl shadow-lg object-cover"
                 />
@@ -376,7 +432,7 @@ const HomePage = () => {
             {/* Image */}
             <motion.div {...up(0)} className="order-2 lg:order-1 relative">
               <img
-                src="/assets/posts/smm-03.jpg"
+                src={settings?.aboutImage ? (settings.aboutImage.startsWith('/assets') ? settings.aboutImage : `${API_URL}${settings.aboutImage}`) : '/assets/posts/smm-03.jpg'}
                 alt="Topex texnikum o'quv muhiti"
                 className="w-full rounded-3xl shadow-lg object-cover max-h-[460px]"
               />
@@ -390,19 +446,26 @@ const HomePage = () => {
             <motion.div {...up(0.15)} className="order-1 lg:order-2">
               <span className="lbl">TOPEX HAQIDA</span>
               <h2 className="h2 mb-5">
-                Toshkentning <span className="text-blue">zamonaviy</span><br />
-                xususiy texnikumi
+                {settings?.aboutTitle || (
+                  <>Toshkentning <span className="text-blue">zamonaviy</span><br />xususiy texnikumi</>
+                )}
               </h2>
-              <p className="text-gray-500 leading-relaxed mb-4">
-                Topex texnikumi — Toshkent shahrining Chilonzor tumanida 2022-yildan
-                beri faoliyat ko'rsatayotgan zamonaviy xususiy texnikum. Biz 600 dan
-                ortiq o'quvchiga yuqori sifatli ta'lim berib kelmoqdamiz.
-              </p>
-              <p className="text-gray-500 leading-relaxed mb-7">
-                Tajribali pedagoglar jamoasi, zamonaviy sinf xonalar, individual
-                yondashuv va olimpiadaga tayyorlash dasturlari orqali har bir
-                o'quvchining potensialini ochib beramiz.
-              </p>
+              <div className="text-gray-500 leading-relaxed mb-7 whitespace-pre-wrap">
+                {settings?.aboutText || (
+                  <>
+                    <p className="mb-4">
+                      Topex texnikumi — Toshkent shahrining Chilonzor tumanida 2022-yildan
+                      beri faoliyat ko'rsatayotgan zamonaviy xususiy texnikum. Biz 600 dan
+                      ortiq o'quvchiga yuqori sifatli ta'lim berib kelmoqdamiz.
+                    </p>
+                    <p>
+                      Tajribali pedagoglar jamoasi, zamonaviy sinf xonalar, individual
+                      yondashuv va olimpiadaga tayyorlash dasturlari orqali har bir
+                      o'quvchining potensialini ochib beramiz.
+                    </p>
+                  </>
+                )}
+              </div>
               <div className="space-y-3 mb-8">
                 {[
                   "10-sinfdan 11-sinfgacha ta'lim",
@@ -438,7 +501,7 @@ const HomePage = () => {
           </div>
           
           <div className="flex gap-6 overflow-x-auto pb-8 snap-x scrollbar-hide px-4">
-            {VIDEOS.map((vid, i) => (
+            {displayVideos.map((vid, i) => (
               <motion.div 
                 key={i} 
                 {...up(i * 0.1)}
@@ -491,12 +554,15 @@ const HomePage = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {SUBJECTS.map((sub, i) => {
-              const Icon = sub.icon;
+            {displaySubjects.map((sub, i) => {
+              const Icon = sub.icon || ICON_MAP[sub.iconName] || BookOpen;
+              const subFeatures = Array.isArray(sub.features)
+                ? sub.features
+                : (sub.features || '').split(',').map(f => f.trim()).filter(Boolean);
               return (
-                <motion.div 
-                  {...up(i * 0.05)} 
-                  key={sub.name}
+                <motion.div
+                  {...up(i * 0.05)}
+                  key={sub.id || sub.name || i}
                   className="group relative h-full"
                 >
                   <div className="absolute inset-0 bg-blue-grad opacity-0 group-hover:opacity-100 rounded-[2rem] blur-xl transition-all duration-500 scale-90"></div>
@@ -545,8 +611,8 @@ const HomePage = () => {
                 Qo'shimcha<br />imkoniyatlar
               </h2>
               <div className="divide-y divide-gray-200">
-                {EXTRAS.map(item => (
-                  <div key={item} className="py-3.5 flex items-center justify-between group">
+                {displayExtras.map((item, i) => (
+                  <div key={i} className="py-3.5 flex items-center justify-between group">
                     <span className="text-navy font-semibold text-[15px] group-hover:text-blue transition-colors">
                       {item}
                     </span>
@@ -577,17 +643,22 @@ const HomePage = () => {
             <h2 className="h2">Topex texnikumining afzalliklari</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {FEATURES.map(({ title, desc, bg, col }, i) => (
-              <motion.div {...up(i * 0.1)} key={title}
-                className="card p-7 text-center hover:shadow-lg hover:-translate-y-1 transition-all">
-                <div className={`w-14 h-14 ${bg} rounded-2xl flex items-center justify-center mx-auto mb-5`}>
-                  <img src={`/assets/icons/icon-0${i+1}.jpg`} alt={title}
-                    className="w-9 h-9 rounded-xl object-cover" />
-                </div>
-                <h3 className={`font-bold text-base mb-2 ${col}`}>{title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
-              </motion.div>
-            ))}
+            {displayFeatures.map((feat, i) => {
+              const { title, desc } = feat;
+              const bgs  = ['bg-blue/8','bg-teal/10','bg-coral/8','bg-blue/8'];
+              const cols = ['text-blue','text-teal-dark','text-coral-dark','text-blue'];
+              return (
+                <motion.div {...up(i * 0.1)} key={i}
+                  className="card p-7 text-center hover:shadow-lg hover:-translate-y-1 transition-all">
+                  <div className={`w-14 h-14 ${bgs[i % 4]} rounded-2xl flex items-center justify-center mx-auto mb-5`}>
+                    <img src={`/assets/icons/icon-0${(i % 4) + 1}.jpg`} alt={title}
+                      className="w-9 h-9 rounded-xl object-cover" />
+                  </div>
+                  <h3 className={`font-bold text-base mb-2 ${cols[i % 4]}`}>{title}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -699,68 +770,29 @@ const HomePage = () => {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Card 1 */}
-            <motion.div {...up(0.3)} className="group relative">
-              <div className="absolute inset-0 bg-blue-grad opacity-0 group-hover:opacity-100 rounded-[2rem] blur-xl transition-all duration-500 scale-90"></div>
-              <div className="relative h-full p-8 bg-white/80 backdrop-blur-xl border border-white rounded-[2rem] shadow-xl shadow-blue/5 hover:-translate-y-2 transition-all duration-500 flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue to-blue-dark shadow-lg shadow-blue/30 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform">
-                  <Award size={30} strokeWidth={2} />
-                </div>
-                <h3 className="text-navy font-extrabold text-xl mb-2">SAT 1200+</h3>
-                <div className="mt-auto pt-4">
-                  <p className="text-3xl font-black text-blue mb-2">2 <span className="text-xl font-bold">MLN</span> <span className="text-sm font-semibold text-gray-400">so'm</span></p>
-                  <p className="text-[11px] font-bold text-coral bg-coral/10 px-3 py-1.5 rounded-full inline-block tracking-wide uppercase">Deyarli bepul o'qish</p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card 2 */}
-            <motion.div {...up(0.4)} className="group relative">
-              <div className="absolute inset-0 bg-teal-grad opacity-0 group-hover:opacity-100 rounded-[2rem] blur-xl transition-all duration-500 scale-90"></div>
-              <div className="relative h-full p-8 bg-white/80 backdrop-blur-xl border border-white rounded-[2rem] shadow-xl shadow-teal/5 hover:-translate-y-2 transition-all duration-500 flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 shadow-lg shadow-teal/30 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform">
-                  <Star size={30} strokeWidth={2} />
-                </div>
-                <h3 className="text-navy font-extrabold text-xl mb-1">Chet tili C1</h3>
-                <p className="text-gray-400 text-sm font-medium mb-2">IELTS 7.0+</p>
-                <div className="mt-auto pt-4">
-                  <p className="text-3xl font-black text-teal-600 mb-2">1 <span className="text-xl font-bold">MLN</span> <span className="text-sm font-semibold text-gray-400">so'm</span></p>
-                  <p className="text-[11px] font-bold text-teal-700 bg-teal-100 px-3 py-1.5 rounded-full inline-block tracking-wide uppercase">Katta chegirma</p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card 3 */}
-            <motion.div {...up(0.5)} className="group relative">
-              <div className="absolute inset-0 bg-blue-grad opacity-0 group-hover:opacity-100 rounded-[2rem] blur-xl transition-all duration-500 scale-90"></div>
-              <div className="relative h-full p-8 bg-white/80 backdrop-blur-xl border border-white rounded-[2rem] shadow-xl shadow-blue/5 hover:-translate-y-2 transition-all duration-500 flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 shadow-lg shadow-blue/30 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform">
-                  <BookOpen size={30} strokeWidth={2} />
-                </div>
-                <h3 className="text-navy font-extrabold text-xl mb-1">Chet tili B2</h3>
-                <p className="text-gray-400 text-sm font-medium mb-2">IELTS 5.5-6.5</p>
-                <div className="mt-auto pt-4">
-                  <p className="text-3xl font-black text-blue mb-2">500 <span className="text-xl font-bold">MING</span> <span className="text-sm font-semibold text-gray-400">so'm</span></p>
-                  <p className="text-[11px] font-bold text-blue bg-blue/10 px-3 py-1.5 rounded-full inline-block tracking-wide uppercase">Stipendiya</p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card 4 */}
-            <motion.div {...up(0.6)} className="group relative">
-              <div className="absolute inset-0 bg-coral-grad opacity-0 group-hover:opacity-100 rounded-[2rem] blur-xl transition-all duration-500 scale-90"></div>
-              <div className="relative h-full p-8 bg-white/80 backdrop-blur-xl border border-white rounded-[2rem] shadow-xl shadow-coral/5 hover:-translate-y-2 transition-all duration-500 flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-coral to-coral-dark shadow-lg shadow-coral/30 flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform">
-                  <CheckCircle2 size={30} strokeWidth={2} />
-                </div>
-                <h3 className="text-navy font-extrabold text-xl mb-1">Fan sertifikati</h3>
-                <p className="text-gray-400 text-sm font-medium mb-2">B+ darajasi</p>
-                <div className="mt-auto pt-4">
-                  <p className="text-3xl font-black text-coral mb-2">500 <span className="text-xl font-bold">MING</span> <span className="text-sm font-semibold text-gray-400">so'm</span></p>
-                  <p className="text-[11px] font-bold text-coral bg-coral/10 px-3 py-1.5 rounded-full inline-block tracking-wide uppercase">Stipendiya</p>
-                </div>
-              </div>
-            </motion.div>
+            {displayScholarshipCards.map((card, i) => {
+              const cc = SC_COLORS[card.colorType] || SC_COLORS.blue;
+              const CardIcon = cc.Icon;
+              const [amtNum, amtSuffix] = (card.amount || '').split(' ');
+              return (
+                <motion.div {...up(0.3 + i * 0.1)} key={i} className="group relative">
+                  <div className={`absolute inset-0 ${cc.grad} opacity-0 group-hover:opacity-100 rounded-[2rem] blur-xl transition-all duration-500 scale-90`}></div>
+                  <div className={`relative h-full p-8 bg-white/80 backdrop-blur-xl border border-white rounded-[2rem] shadow-xl ${cc.shadow} hover:-translate-y-2 transition-all duration-500 flex flex-col items-center text-center`}>
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${cc.iconBg} shadow-lg ${cc.iconShadow} flex items-center justify-center text-white mb-5 group-hover:scale-110 transition-transform`}>
+                      <CardIcon size={30} strokeWidth={2} />
+                    </div>
+                    <h3 className="text-navy font-extrabold text-xl mb-1">{card.title}</h3>
+                    {card.subtitle && <p className="text-gray-400 text-sm font-medium mb-2">{card.subtitle}</p>}
+                    <div className="mt-auto pt-4">
+                      <p className={`text-3xl font-black ${cc.amtColor} mb-2`}>
+                        {amtNum} {amtSuffix && <span className="text-xl font-bold">{amtSuffix}</span>} <span className="text-sm font-semibold text-gray-400">{card.amountUnit}</span>
+                      </p>
+                      <p className={`text-[11px] font-bold px-3 py-1.5 rounded-full inline-block tracking-wide uppercase ${cc.badgeCls}`}>{card.badge}</p>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -926,16 +958,20 @@ const HomePage = () => {
               onClick={e => e.stopPropagation()}
             >
               <div className="w-full md:w-1/2 h-64 md:h-auto relative">
-                <img src={selected.img} alt={selected.name} className="w-full h-full object-cover" />
+                <img
+                  src={selected.imgUrl ? (selected.imgUrl.startsWith('/assets') ? selected.imgUrl : `${API_URL}${selected.imgUrl}`) : (selected.img || '')}
+                  alt={selected.name} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent md:hidden"></div>
               </div>
               <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col bg-white text-left">
-                <div className="w-16 h-16 rounded-2xl bg-blue/10 flex items-center justify-center text-blue mb-6">
-                  <selected.icon size={32} strokeWidth={2} />
-                </div>
+                {(() => { const SelIcon = selected.icon || ICON_MAP[selected.iconName] || BookOpen; return (
+                  <div className="w-16 h-16 rounded-2xl bg-blue/10 flex items-center justify-center text-blue mb-6">
+                    <SelIcon size={32} strokeWidth={2} />
+                  </div>
+                ); })()}
                 <h2 className="text-navy text-3xl font-black mb-4">{selected.name}</h2>
                 <p className="text-gray-500 text-lg leading-relaxed mb-8">{selected.desc}</p>
-                
+
                 <div className="mt-auto space-y-4">
                   <div className="flex items-center gap-3 text-sm font-medium text-navy bg-gray-50 p-4 rounded-xl border border-gray-100">
                     <GraduationCap size={20} className="text-blue" />
@@ -944,7 +980,10 @@ const HomePage = () => {
                   <div className="flex items-center gap-3 text-sm font-medium text-navy bg-gray-50 p-4 rounded-xl border border-gray-100">
                     <TrendingUp size={20} className="text-coral" />
                     <div className="flex flex-wrap gap-1">
-                      {selected.features.map((f, i) => (
+                      {(Array.isArray(selected.features)
+                        ? selected.features
+                        : (selected.features || '').split(',').map(f => f.trim()).filter(Boolean)
+                      ).map((f, i) => (
                         <span key={i} className="after:content-[','] last:after:content-[''] mr-1">{f}</span>
                       ))}
                     </div>
@@ -991,7 +1030,7 @@ const HomePage = () => {
               onClick={e => e.stopPropagation()}
             >
               <video 
-                src={activeVideo.src} 
+                src={activeVideo.url || activeVideo.src} 
                 className="w-full h-full"
                 controls 
                 autoPlay 

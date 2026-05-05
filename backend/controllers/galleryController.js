@@ -3,6 +3,12 @@ const { sendSuccess, sendError } = require('../utils/response');
 const fs = require('fs');
 const path = require('path');
 
+const safeDeleteFile = (imagePath) => {
+  if (!imagePath || !imagePath.startsWith('/uploads/')) return;
+  const fullPath = path.join(__dirname, '..', imagePath);
+  if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
+};
+
 const getGallery = async (req, res) => {
   try {
     const { category } = req.query;
@@ -26,9 +32,9 @@ const getAdminGallery = async (req, res) => {
 
 const createGalleryItem = async (req, res) => {
   try {
-    const { title, category, order } = req.body;
-    if (!req.file) return sendError(res, 'Rasm yuklanmadi', 400);
-    const image = `/uploads/gallery/${req.file.filename}`;
+    const { title, category, order, image: bodyImage } = req.body;
+    const image = req.file ? `/uploads/gallery/${req.file.filename}` : bodyImage;
+    if (!image) return sendError(res, 'Rasm yuklanmadi', 400);
     const item = await Gallery.create({ title, category, order: order || 0, image });
     return sendSuccess(res, { data: item }, "Rasm qo'shildi", 201);
   } catch (e) {
@@ -43,8 +49,7 @@ const updateGalleryItem = async (req, res) => {
     if (!item) return sendError(res, 'Topilmadi', 404);
 
     if (req.file) {
-      const oldPath = path.join(__dirname, '..', item.image);
-      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+      safeDeleteFile(item.image);
       item.image = `/uploads/gallery/${req.file.filename}`;
     }
     if (title !== undefined) item.title = title;
@@ -62,8 +67,7 @@ const deleteGalleryItem = async (req, res) => {
   try {
     const item = await Gallery.findByIdAndDelete(req.params.id);
     if (!item) return sendError(res, 'Topilmadi', 404);
-    const oldPath = path.join(__dirname, '..', item.image);
-    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    safeDeleteFile(item.image);
     return sendSuccess(res, { data: null }, "O'chirildi");
   } catch (e) {
     return sendError(res, e.message);

@@ -5,3 +5,5 @@ dist/
 uploads/
 *.log
 .DS_Store
+.claude/
+AGENT_SUMMARY.md

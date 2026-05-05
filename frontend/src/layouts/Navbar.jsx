@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, User, LogOut, Shield, Phone, ChevronDown } from 'lucide-react';
 import { logout, selectUser, selectIsAuthenticated } from '../features/auth/authSlice';
+import api from '../services/api';
 
 const LANGS = [
   { code: 'uz', label: "O'Z" },
@@ -21,12 +22,20 @@ const Navbar = () => {
   const [open,   setOpen]   = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [uMenu,  setUMenu]  = useState(false);
+  const [siteSettings, setSiteSettings] = useState(null);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 10);
     window.addEventListener('scroll', fn);
     return () => window.removeEventListener('scroll', fn);
   }, []);
+
+  useEffect(() => {
+    api.get('/settings').then(r => { if (r.data.data) setSiteSettings(r.data.data); }).catch(() => {});
+  }, []);
+
+  const navPhone   = siteSettings?.phone   || '+998 90 989 84 47';
+  const navAddress = siteSettings?.address || "Toshkent, Chilonzor tumani, Cho'pon ota ko'chasi 39-uy";
 
   const handleLogout = () => {
     dispatch(logout()); navigate('/');
@@ -38,7 +47,7 @@ const Navbar = () => {
   const links = [
     { to: '/',        label: t('nav.home') },
     { to: '/courses', label: t('nav.courses') },
-    { to: '/blog',    label: 'Blog' },
+    { to: '/blog',    label: 'Videolar' },
     { to: '/gallery', label: "Galereya" },
   ];
 
@@ -47,11 +56,11 @@ const Navbar = () => {
       {/* Top strip */}
       <div className="bg-navy text-white/75 text-xs py-2 hidden md:block">
         <div className="wrap flex items-center justify-between">
-          <span>Toshkent, Chilonzor tumani, Cho'pon ota ko'chasi 39-uy</span>
+          <span>{navAddress}</span>
           <div className="flex items-center gap-5">
-            <a href="tel:+998909898447"
+            <a href={`tel:${navPhone.replace(/\s/g, '')}`}
               className="flex items-center gap-1.5 hover:text-coral transition-colors font-medium">
-              <Phone size={11} /> +998 90 989 84 47
+              <Phone size={11} /> {navPhone}
             </a>
             <div className="flex items-center gap-0.5">
               {LANGS.map(({ code, label }) => (

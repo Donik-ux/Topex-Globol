@@ -119,41 +119,119 @@
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* ── Admin Terminal Theme ── */
-  .glass-card {
-    background: #161b22;
-    border: 1px solid #21262d;
-    border-radius: 12px;
-  }
-  .input-field {
-    @apply w-full rounded-md px-3 py-2.5 text-sm focus:outline-none transition-all duration-200;
-    background: #0d1117;
-    border: 1px solid #21262d;
-    color: #e6edf3;
-  }
-  .input-field::placeholder { color: #6e7681; }
-  .input-field:focus {
-    border-color: rgba(63,185,80,0.5);
-    box-shadow: 0 0 0 3px rgba(63,185,80,0.08);
-  }
-  select.input-field option { background: #161b22; color: #e6edf3; }
+  /* ── Admin Light Theme (#272829 / #61677A / #D8D9DA) ── */
+  .admin-theme { color: #272829; }
 
-  .tm-table {
-    @apply w-full text-sm;
-    border-collapse: collapse;
+  .admin-theme .glass-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EA;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(39,40,41,0.04);
   }
-  .tm-table thead tr {
-    border-bottom: 1px solid #21262d;
+  .admin-theme .input-field {
+    @apply w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-all duration-200;
+    background: #FFFFFF;
+    border: 1px solid #D8D9DA;
+    color: #272829;
   }
-  .tm-table thead th {
-    @apply px-4 py-3 text-left font-mono text-[10px] uppercase tracking-widest;
-    color: #6e7681;
+  .admin-theme .input-field::placeholder { color: #9CA3AF; }
+  .admin-theme .input-field:focus {
+    border-color: #272829;
+    box-shadow: 0 0 0 3px rgba(39,40,41,0.08);
   }
-  .tm-table tbody tr {
-    border-bottom: 1px solid rgba(33,38,45,0.6);
+  .admin-theme select.input-field option { background: #FFFFFF; color: #272829; }
+
+  .admin-theme .tm-table { @apply w-full text-sm; border-collapse: collapse; }
+  .admin-theme .tm-table thead tr { border-bottom: 1px solid #E5E7EA; }
+  .admin-theme .tm-table thead th {
+    @apply px-4 py-3 text-left text-[11px] uppercase tracking-wider font-semibold;
+    color: #61677A;
+  }
+  .admin-theme .tm-table tbody tr {
+    border-bottom: 1px solid #F0F1F3;
     transition: background 0.15s;
   }
-  .tm-table tbody tr:hover { background: rgba(255,255,255,0.025); }
-  .tm-table tbody td { @apply px-4 py-3; color: #e6edf3; }
-  .tm-table tbody td.muted { color: #8b949e; }
+  .admin-theme .tm-table tbody tr:hover { background: #F8F9FA; }
+  .admin-theme .tm-table tbody td { @apply px-4 py-3; color: #272829; }
+  .admin-theme .tm-table tbody td.muted { color: #61677A; }
+
+  /* Admin Buttons */
+  .admin-theme .btn-orange,
+  .admin-theme button.btn-orange { background: #272829; color: #fff; border-radius: 10px; padding: 10px 18px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; border: none; }
+  .admin-theme .btn-orange:hover { background: #1a1b1c; }
+  .admin-theme .btn-orange:disabled { opacity: 0.5; cursor: not-allowed; }
+  .admin-theme .btn-ghost,
+  .admin-theme button.btn-ghost { background: transparent; color: #61677A; border-radius: 10px; padding: 10px 16px; font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; border: 1px solid #D8D9DA; }
+  .admin-theme .btn-ghost:hover { background: #F1F2F4; color: #272829; border-color: #61677A; }
+  .admin-theme .btn-outline { background: #fff; color: #272829; border: 1px solid #D8D9DA; border-radius: 10px; padding: 10px 18px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .admin-theme .btn-outline:hover { background: #F1F2F4; }
+
+  /* Admin Modal override */
+  .admin-theme .glass-card.relative { background: #FFFFFF !important; border: 1px solid #E5E7EA !important; box-shadow: 0 20px 60px rgba(39,40,41,0.18); }
+  .admin-theme .text-surface { color: #272829 !important; }
+  .admin-theme .text-accent { color: #61677A !important; }
+
+  /* Status badges */
+  .admin-theme .badge-active { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .admin-theme .badge-draft  { background: #F1F2F4; color: #61677A; border: 1px solid #D8D9DA; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .admin-theme .badge-warn   { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .admin-theme .badge-info   { background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .admin-theme .badge-danger { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+
+  /* Admin modal overlay animation */
+  .admin-modal-overlay {
+    animation: adminFadeIn 0.15s ease;
+  }
+  .admin-modal-box {
+    animation: adminSlideUp 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes adminFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes adminSlideUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Skeleton loader for admin */
+  .admin-skeleton {
+    background: linear-gradient(90deg, #F1F2F4 25%, #E8E9EA 50%, #F1F2F4 75%);
+    background-size: 200% 100%;
+    animation: adminSkeleton 1.4s ease infinite;
+    border-radius: 8px;
+  }
+  @keyframes adminSkeleton {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Admin notification pulse */
+  .admin-badge-pulse {
+    animation: adminPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  @keyframes adminPulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.75; }
+  }
+
+  /* Admin sidebar scrollbar */
+  .admin-theme aside::-webkit-scrollbar       { width: 3px; }
+  .admin-theme aside::-webkit-scrollbar-track  { background: transparent; }
+  .admin-theme aside::-webkit-scrollbar-thumb  { background: #3a3b3c; border-radius: 999px; }
+
+  /* Better focus ring for admin inputs */
+  .admin-theme .input-field:focus-visible {
+    outline: none;
+    border-color: #272829;
+    box-shadow: 0 0 0 3px rgba(39,40,41,0.12);
+  }
+
+  /* Admin table row — new item highlight */
+  .admin-theme .tm-table tbody tr.row-new {
+    background: #FFFBEB;
+  }
+  .admin-theme .tm-table tbody tr.row-new:hover {
+    background: #FEF3C7;
+  }
 }

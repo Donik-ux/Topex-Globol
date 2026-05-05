@@ -24,8 +24,6 @@ const CourseDetailPage = () => {
     dispatch(fetchCourseBySlug(slug));
   }, [slug, dispatch]);
 
-  const isEnrolled = user?.enrolledCourses?.some((e) => e.course?._id === course?._id || e.course === course?._id);
-
   const handleEnroll = () => {
     if (!isAuthenticated) return navigate('/login');
     dispatch(enrollCourse(course._id));
@@ -49,7 +47,7 @@ const CourseDetailPage = () => {
           <div className="lg:col-span-2 space-y-8">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
               <div className="flex flex-wrap gap-2 mb-4">
-                {data.category && <Badge variant="primary">{data.category.name}</Badge>}
+                {data.category && <Badge variant="primary">{typeof data.category === 'string' ? data.category : data.category.name}</Badge>}
                 <Badge variant="neutral">{t(`courses.level.${data.level}`)}</Badge>
                 <Badge variant={data.isFree ? 'success' : 'warning'}>{data.isFree ? t('courses.free') : `${data.price?.toLocaleString()} so'm`}</Badge>
               </div>
@@ -73,7 +71,7 @@ const CourseDetailPage = () => {
 
             {data.whatYouLearn?.length > 0 && (
               <div className="glass-card p-6">
-                <h2 className="text-xl font-bold text-surface mb-4">What you'll learn</h2>
+                <h2 className="text-xl font-bold text-surface mb-4">Nima o'rganasiz</h2>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {data.whatYouLearn.map((item, i) => (
                     <li key={i} className="flex items-start gap-2 text-accent text-sm">
@@ -85,7 +83,7 @@ const CourseDetailPage = () => {
             )}
 
             <div>
-              <h2 className="text-xl font-bold text-surface mb-4">Course Curriculum</h2>
+              <h2 className="text-xl font-bold text-surface mb-4">Kurs tarkibi</h2>
               <div className="space-y-2">
                 {data.lessons?.map((lesson, i) => (
                   <div key={lesson._id} className="glass-card px-4 py-3 flex items-center gap-3">
@@ -103,7 +101,7 @@ const CourseDetailPage = () => {
 
             {data.description && (
               <div className="glass-card p-6">
-                <h2 className="text-xl font-bold text-surface mb-4">About this course</h2>
+                <h2 className="text-xl font-bold text-surface mb-4">Kurs haqida</h2>
                 <p className="text-accent leading-relaxed">{data.description}</p>
               </div>
             )}
@@ -112,8 +110,8 @@ const CourseDetailPage = () => {
           <div className="lg:col-span-1">
             <div className="sticky top-24 glass-card overflow-hidden">
               <div className="h-48 bg-primary-dark">
-                {data.thumbnail ? (
-                  <img src={data.thumbnail} alt={data.title} className="w-full h-full object-cover" />
+                {data.image ? (
+                  <img src={data.image.startsWith('/assets') || data.image.startsWith('http') ? data.image : `${import.meta.env.VITE_API_URL || ''}${data.image}`} alt={data.title} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary/30 to-primary">
                     <BookOpen size={48} className="text-accent/30" />
@@ -124,7 +122,7 @@ const CourseDetailPage = () => {
                 <p className="text-3xl font-black text-surface">{data.isFree ? t('courses.free') : `${data.price?.toLocaleString()} so'm`}</p>
 
                 {isEnrolled ? (
-                  <Button className="w-full" variant="outline">Continue Learning</Button>
+                  <Button className="w-full" variant="outline">O'rganishni davom ettirish</Button>
                 ) : (
                   <Button className="w-full" onClick={handleEnroll}>
                     {t('courses.enroll')}
@@ -135,7 +133,7 @@ const CourseDetailPage = () => {
                   {[
                     { icon: BookOpen, label: `${data.lessons?.length || 0} ${t('courses.lessons')}` },
                     { icon: Users, label: `${data.enrollmentCount} ${t('courses.students')}` },
-                    { icon: Clock, label: `${Math.floor(data.duration / 60)} hours total` },
+                    { icon: Clock, label: data.duration || '—' },
                   ].map(({ icon: Icon, label }) => (
                     <div key={label} className="flex items-center gap-2 text-accent text-sm">
                       <Icon size={15} className="text-secondary" /> {label}

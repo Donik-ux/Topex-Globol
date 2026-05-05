@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Users, BookOpen, Star, Clock, ArrowRight } from 'lucide-react';
+import { Users, Star, Clock, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const LEVEL_MAP = {
@@ -9,6 +9,8 @@ const LEVEL_MAP = {
   advanced:     { label: 'Yuqori',        cls: 'badge-coral' },
 };
 
+const API_URL = import.meta.env.VITE_API_URL || '';
+
 /* Cycle through the 3 SMM post images as fallback thumbnails */
 const FALLBACK_IMGS = [
   '/assets/posts/smm-01.jpg',
@@ -16,11 +18,18 @@ const FALLBACK_IMGS = [
   '/assets/posts/smm-03.jpg',
 ];
 
+const resolveImg = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('/assets')) return url;
+  return `${API_URL}${url}`;
+};
+
 const CourseCard = ({ course, index = 0 }) => {
   const { t } = useTranslation();
   const level = course.level || 'beginner';
   const lvl   = LEVEL_MAP[level] || LEVEL_MAP.beginner;
-  const thumb  = course.thumbnail || FALLBACK_IMGS[index % FALLBACK_IMGS.length];
+  const rawImg = course.image || course.thumbnail;
+  const thumb  = rawImg ? resolveImg(rawImg) : FALLBACK_IMGS[index % FALLBACK_IMGS.length];
 
   return (
     <motion.div
@@ -41,10 +50,15 @@ const CourseCard = ({ course, index = 0 }) => {
           <div className="absolute inset-0 bg-navy/0 group-hover:bg-navy/20 transition-all duration-300" />
 
           {/* Price badge */}
-          <div className="absolute top-3 left-3">
+          <div className="absolute top-3 left-3 flex flex-col gap-1.5">
             <span className={`badge text-xs font-bold ${course.isFree ? 'badge-teal' : 'badge-coral'}`}>
               {course.isFree ? "Bepul" : `${course.price?.toLocaleString()} so'm`}
             </span>
+            {course.isFeatured && (
+              <span className="badge text-[10px] font-bold" style={{ background: '#FEF3C7', color: '#B45309', border: '1px solid #FDE68A' }}>
+                ★ Tanlangan
+              </span>
+            )}
           </div>
           {/* Level */}
           <div className="absolute top-3 right-3">
@@ -63,7 +77,7 @@ const CourseCard = ({ course, index = 0 }) => {
         <div className="p-5 flex flex-col flex-1">
           {course.category && (
             <p className="text-coral text-[11px] font-bold uppercase tracking-widest mb-2">
-              {course.category.name}
+              {typeof course.category === 'string' ? course.category : course.category.name}
             </p>
           )}
           <h3 className="text-navy font-bold text-[15px] leading-snug mb-3 line-clamp-2
@@ -81,9 +95,9 @@ const CourseCard = ({ course, index = 0 }) => {
             <span className="flex items-center gap-1">
               <Users size={12} /> {course.enrollmentCount || 0} o'quvchi
             </span>
-            {course.duration > 0 && (
+            {course.duration && (
               <span className="flex items-center gap-1">
-                <Clock size={12} /> {Math.floor(course.duration / 60)}h
+                <Clock size={12} /> {course.duration}
               </span>
             )}
             {course.rating?.count > 0 && (
